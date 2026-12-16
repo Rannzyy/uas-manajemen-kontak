@@ -137,7 +137,40 @@ def ubah_kontak(data, nama_target, hp_baru="", kategori_baru=""):
 
 # --- Bagian Ailen Anindya Marzeliyanti (26083000008): Cari, Hapus & Kelompokkan ---
 
+def cari_kontak(data, kata_kunci):
+    """Mencari kontak berdasarkan potongan nama (tidak membedakan huruf besar/kecil).
+    Mengembalikan list berisi dictionary kontak yang cocok."""
+    kunci = bersihkan_teks(kata_kunci).lower()
+    if not kunci:
+        return []
+    hasil = []
+    for info in data.values():
+        if kunci in info["nama"].lower():
+            hasil.append(info)
+    return hasil
 
+
+def hapus_kontak(data, nama_target):
+    """Menghapus kontak dari dictionary berdasarkan nama.
+    Mengembalikan tuple (berhasil: bool, pesan: str)."""
+    kunci = bersihkan_teks(nama_target).lower()
+    if kunci not in data:
+        return False, f"Kontak '{bersihkan_teks(nama_target)}' tidak ditemukan."
+
+    terhapus = data.pop(kunci)
+    return True, f"Kontak '{terhapus['nama']}' berhasil dihapus."
+
+
+def kelompokkan_kontak(data):
+    """Mengelompokkan kontak berdasarkan kategori.
+    Mengembalikan dictionary {kategori: [daftar_kontak]}."""
+    grup = {}
+    for info in data.values():
+        kat = info["kategori"]
+        if kat not in grup:
+            grup[kat] = []
+        grup[kat].append(info)
+    return grup
 
 # --- Bagian Randi Andriansyah Ramadhan (26083000015): Tampilan & Menu Utama ---
 
