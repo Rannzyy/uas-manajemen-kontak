@@ -21,7 +21,74 @@ NAMA_FILE = "kontak.txt"
 
 # --- Bagian Emilia Kahilyatul Carissima (26083000012): Validasi, Tambah & Ubah ---
 
+def validasi_nomor_hp(nomor):
+    """Memeriksa dan menormalisasi nomor HP.
+    Mengembalikan tuple (valid: bool, hasil_atau_pesan: str).
+    Nomor valid jika hanya berisi angka (boleh diawali '+') dengan panjang 10-15 digit."""
+    bersih = nomor.strip().replace(" ", "").replace("-", "")
+    if not bersih:
+        return False, "Nomor HP tidak boleh kosong."
 
+    angka_saja = bersih[1:] if bersih.startswith("+") else bersih
+    if not angka_saja.isdigit():
+        return False, "Nomor HP hanya boleh berisi angka (boleh diawali '+')."
+
+    if len(angka_saja) < 10 or len(angka_saja) > 15:
+        return False, "Panjang nomor HP harus antara 10 sampai 15 digit."
+
+    return True, bersih
+
+
+def tambah_kontak(data, nama_input, hp_input, kategori_input):
+    """Menambahkan kontak baru ke dictionary jika nama belum ada dan nomor HP valid.
+    Mengembalikan tuple (berhasil: bool, pesan: str)."""
+    nama = bersihkan_teks(nama_input).title()
+    if not nama:
+        return False, "Nama kontak tidak boleh kosong."
+
+    kunci = nama.lower()
+    if kunci in data:
+        return False, f"Kontak dengan nama '{data[kunci]['nama']}' sudah terdaftar (nama ganda)."
+
+    valid, hasil_hp = validasi_nomor_hp(hp_input)
+    if not valid:
+        return False, hasil_hp
+
+    kategori = bersihkan_teks(kategori_input).title()
+    if not kategori:
+        kategori = "Umum"
+
+    data[kunci] = {
+        "nama": nama,
+        "hp": hasil_hp,
+        "kategori": kategori,
+    }
+    return True, f"Kontak '{nama}' ({hasil_hp} - {kategori}) berhasil ditambahkan."
+
+
+def ubah_kontak(data, nama_target, hp_baru="", kategori_baru=""):
+    """Mengubah nomor HP dan/atau kategori kontak yang sudah ada.
+    Mengembalikan tuple (berhasil: bool, pesan: str)."""
+    kunci = bersihkan_teks(nama_target).lower()
+    if kunci not in data:
+        return False, f"Kontak '{bersihkan_teks(nama_target)}' tidak ditemukan."
+
+    kontak_lama = data[kunci]
+    hp_final = kontak_lama["hp"]
+    kategori_final = kontak_lama["kategori"]
+
+    if bersihkan_teks(hp_baru):
+        valid, hasil_hp = validasi_nomor_hp(hp_baru)
+        if not valid:
+            return False, hasil_hp
+        hp_final = hasil_hp
+
+    if bersihkan_teks(kategori_baru):
+        kategori_final = bersihkan_teks(kategori_baru).title()
+
+    data[kunci]["hp"] = hp_final
+    data[kunci]["kategori"] = kategori_final
+    return True, f"Kontak '{kontak_lama['nama']}' berhasil diperbarui."
 
 # --- Bagian Ailen Anindya Marzeliyanti (26083000008): Cari, Hapus & Kelompokkan ---
 
