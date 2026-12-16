@@ -17,7 +17,52 @@ NAMA_FILE = "kontak.txt"
 
 # --- Bagian Faris Hanif Pratama (26083000020): Pembersihan Teks & File ---
 
+def bersihkan_teks(teks):
+    """Membersihkan spasi berlebih pada teks."""
+    return " ".join(teks.strip().split())
 
+
+def muat_kontak(nama_file=NAMA_FILE):
+    """Membaca data kontak dari file teks ke dalam dictionary.
+    Mengembalikan dictionary {nama_kunci: {'nama': str, 'hp': str, 'kategori': str}}."""
+    data = {}
+    try:
+        with open(nama_file, "r", encoding="utf-8") as f:
+            for nomor_baris, baris in enumerate(f, start=1):
+                baris = baris.strip()
+                if not baris:
+                    continue
+                bagian = baris.split("|")
+                if len(bagian) != 3:
+                    print(f"[Peringatan] Baris {nomor_baris} di {nama_file} dilewati (format tidak sesuai).")
+                    continue
+                nama = bersihkan_teks(bagian[0])
+                hp = bersihkan_teks(bagian[1])
+                kategori = bersihkan_teks(bagian[2]).title()
+                if nama:
+                    data[nama.lower()] = {
+                        "nama": nama,
+                        "hp": hp,
+                        "kategori": kategori if kategori else "Umum",
+                    }
+    except FileNotFoundError:
+        print(f"[Info] File '{nama_file}' belum ada. Memulai dengan daftar kontak kosong.")
+    except OSError as err:
+        print(f"[Error] Gagal membaca file '{nama_file}': {err}")
+    return data
+
+
+def simpan_kontak(data, nama_file=NAMA_FILE):
+    """Menyimpan seluruh data dictionary kontak ke file teks.
+    Mengembalikan True jika berhasil, False jika terjadi error file."""
+    try:
+        with open(nama_file, "w", encoding="utf-8") as f:
+            for info in data.values():
+                f.write(f"{info['nama']}|{info['hp']}|{info['kategori']}\n")
+        return True
+    except OSError as err:
+        print(f"[Error] Gagal menyimpan ke file '{nama_file}': {err}")
+        return False
 
 # --- Bagian Emilia Kahilyatul Carissima (26083000012): Validasi, Tambah & Ubah ---
 
